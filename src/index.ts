@@ -13,6 +13,7 @@ export { getProducts } from "./services/api";
 
 // Helpers & Utilities
 export {
+  DEFAULT_SPINKS_CONFIG,
   spinksWorldMapper,
   normalizeProduct,
   paginateItems,

@@ -1,14 +1,23 @@
 import { Product, ProductConfig, MappedProduct, ItemMapper } from "../types/product";
 
 /**
+ * Default configuration constants for Spinks World API.
+ */
+export const DEFAULT_SPINKS_CONFIG: ProductConfig = {
+  api: "https://www.spinksworld.com/cgroup/json",
+  imagePath: "https://static.spinksworld.com/uploads/",
+  pdfPath: "https://static.spinksworld.com/uploads/",
+};
+
+/**
  * Default mapping function for Spinks World API items.
  */
 export const spinksWorldMapper = (
   item: Product | any,
   config?: ProductConfig
 ): MappedProduct => {
-  const imageBase = config?.imagePath ?? "https://www.spinksworld.com/uploads/catalogue/thumb/";
-  const pdfBase = config?.pdfPath ?? "https://www.spinksworld.com/uploads/catalogue/";
+  const imageBase = config?.imagePath ?? DEFAULT_SPINKS_CONFIG.imagePath;
+  const pdfBase = config?.pdfPath ?? DEFAULT_SPINKS_CONFIG.pdfPath;
 
   const thumbnail = item.thumbnailname ?? item.image ?? "";
   const filename = item.filename ?? item.pdf ?? "";
@@ -57,12 +66,17 @@ export function normalizeProduct<T = any>(
     }
   }
 
-  // Check if item already matches MappedProduct
-  if (typeof item === "object" && item !== null && "title" in item) {
+  // If item is already mapped with image or pdf property
+  if (
+    typeof item === "object" &&
+    item !== null &&
+    ("image" in item || "pdf" in item) &&
+    "title" in item
+  ) {
     return item as MappedProduct;
   }
 
-  // Fallback to Spinks World mapper logic
+  // Fallback to Spinks World mapper logic using DEFAULT_SPINKS_CONFIG
   return spinksWorldMapper(item, config);
 }
 

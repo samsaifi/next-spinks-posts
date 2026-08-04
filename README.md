@@ -53,8 +53,8 @@ export default function CatalogPage() {
         id: item.id,
         title: item.title,
         description: item.description,
-        image: `https://www.spinksworld.com/uploads/catalogue/thumb/${item.thumbnailname}`,
-        pdf: `https://www.spinksworld.com/uploads/catalogue/${item.filename}`,
+        image: `https://static.spinksworld.com/uploads/${item.thumbnailname}`,
+        pdf: `https://static.spinksworld.com/uploads/${item.filename}`,
         seo: {
           title: item.meta_title,
           description: item.meta_des,
@@ -72,17 +72,13 @@ export default function CatalogPage() {
 If using Spinks World legacy parameters:
 
 ```tsx
-import { ProductGrid } from "next-spinks-posts";
+import { ProductGrid, DEFAULT_SPINKS_CONFIG } from "next-spinks-posts";
 
 export default function Page() {
   return (
     <ProductGrid
       groupId={13}
-      config={{
-        api: "https://www.spinksworld.com/cgroup/json",
-        imagePath: "https://www.spinksworld.com/uploads/catalogue/thumb/",
-        pdfPath: "https://www.spinksworld.com/uploads/catalogue/",
-      }}
+      config={DEFAULT_SPINKS_CONFIG}
     />
   );
 }
