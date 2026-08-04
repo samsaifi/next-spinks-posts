@@ -1,0 +1,16 @@
+# Source files (only dist is published)
+src/
+tsconfig.json
+
+# Development & Git
+.git/
+.gitignore
+.vscode/
+.gemini/
+*.log
+
+# Dependencies & Lockfiles
+node_modules/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml

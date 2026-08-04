@@ -1,0 +1,63 @@
+{
+  "name": "next-spinks-posts",
+  "version": "1.0.0",
+  "description": "Flexible and generic React & Next.js product grid component library supporting custom API mappers, pagination, and detail views.",
+  "main": "dist/index.js",
+  "module": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "scripts": {
+    "build": "tsc && node -e \"require('fs').copyFileSync('src/styles/products.css', 'dist/styles.css')\"",
+    "prepublishOnly": "npm run build",
+    "type-check": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/samsaifi/next-spinks-posts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/samsaifi/next-spinks-posts/issues"
+  },
+  "homepage": "https://github.com/samsaifi/next-spinks-posts#readme",
+  "keywords": [
+    "nextjs",
+    "react",
+    "product-grid",
+    "spinks",
+    "json-api",
+    "typescript",
+    "catalogue",
+    "pagination"
+  ],
+  "author": "samsaifi",
+  "license": "MIT",
+  "peerDependencies": {
+    "next": ">=13.0.0",
+    "react": ">=18.0.0",
+    "react-dom": ">=18.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "next": "^14.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}
