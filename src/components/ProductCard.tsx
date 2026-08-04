@@ -2,7 +2,13 @@
 
 import React from "react";
 import { ProductCardProps } from "../types/product";
-import { normalizeProduct, truncateText, cn } from "../utils/helpers";
+import {
+  normalizeProduct,
+  truncateText,
+  formatPrice,
+  formatDate,
+  cn,
+} from "../utils/helpers";
 
 export default function ProductCard({
   product: rawProduct,
@@ -12,6 +18,17 @@ export default function ProductCard({
   showDetailButton = true,
   showPdfButton = true,
   customBadge,
+  layout = "grid",
+  size = "md",
+  variant = "auto",
+  aspectRatio = "4:3",
+  hoverAnimation = "lift",
+  equalHeight = true,
+  showCategory = true,
+  showTags = true,
+  showPrice = true,
+  showDate = true,
+  renderCustomActions,
 }: ProductCardProps) {
   const product = normalizeProduct(rawProduct, undefined, config);
 
@@ -21,11 +38,33 @@ export default function ProductCard({
     if (onSelect) onSelect(product);
   };
 
+  // Determine card orientation variant based on layout or explicit prop
+  const computedVariant =
+    variant !== "auto"
+      ? variant
+      : layout === "list"
+      ? "horizontal"
+      : layout === "compact"
+      ? "compact"
+      : "vertical";
+
+  const cardClasses = cn(
+    "sp-card",
+    `sp-card-${size}`,
+    `sp-card-${computedVariant}`,
+    `sp-aspect-${aspectRatio.replace(":", "-")}`,
+    hoverAnimation !== "none" && `sp-hover-${hoverAnimation}`,
+    equalHeight && "sp-card-equal-height",
+    className
+  );
+
   return (
     <div
-      className={cn("sp-card", className)}
+      className={cardClasses}
       onClick={handleCardClick}
       style={{ cursor: onSelect ? "pointer" : "default" }}
+      role="article"
+      aria-label={product.title}
     >
       <div className="sp-card-image-wrapper">
         {product.image ? (
@@ -38,75 +77,112 @@ export default function ProductCard({
         ) : (
           <div className="sp-card-image-fallback">No Image Available</div>
         )}
-        {customBadge && (
-          <div style={{ position: "absolute", top: "10px", right: "10px" }}>
+
+        {(customBadge || (showCategory && product.category)) && (
+          <div className="sp-card-badges">
+            {showCategory && product.category && (
+              <span className="sp-badge sp-badge-category">{product.category}</span>
+            )}
             {customBadge}
+          </div>
+        )}
+
+        {showPrice && product.price !== undefined && (
+          <div className="sp-card-price-overlay">
+            {formatPrice(product.price)}
           </div>
         )}
       </div>
 
       <div className="sp-card-body">
+        {showDate && (product.date || product.created_at) && (
+          <div className="sp-card-meta">
+            <span className="sp-card-date">{formatDate(product.date || product.created_at)}</span>
+          </div>
+        )}
+
         <h3 className="sp-card-title">{product.title}</h3>
 
-        {product.description ? (
+        {product.description && computedVariant !== "compact" ? (
           <div
             className="sp-card-description"
             dangerouslySetInnerHTML={{
-              __html: truncateText(product.description, 120),
+              __html: truncateText(
+                product.description,
+                computedVariant === "horizontal" ? 180 : size === "sm" ? 80 : 120
+              ),
             }}
           />
         ) : null}
 
-        <div className="sp-card-footer">
-          {showPdfButton && product.pdf ? (
-            <a
-              href={product.pdf}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sp-btn sp-btn-pdf"
-              title="Download Catalogue PDF"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              Download PDF
-            </a>
-          ) : <div />}
+        {showTags && product.tags && product.tags.length > 0 && (
+          <div className="sp-card-tags">
+            {product.tags.slice(0, 3).map((tag, idx) => (
+              <span key={idx} className="sp-tag-pill-sm">
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
 
-          {showDetailButton && onSelect ? (
-            <button
-              type="button"
-              className="sp-btn sp-btn-outline"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelect(product);
-              }}
-            >
-              View Details
-            </button>
-          ) : product.link ? (
-            <a
-              href={product.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sp-btn sp-btn-primary"
-              onClick={(e) => e.stopPropagation()}
-            >
-              View Link
-            </a>
-          ) : null}
+        <div className="sp-card-footer">
+          {renderCustomActions ? (
+            renderCustomActions(product)
+          ) : (
+            <>
+              {showPdfButton && product.pdf ? (
+                <a
+                  href={product.pdf}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sp-btn sp-btn-pdf"
+                  title="Download Catalogue PDF"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  <span>PDF</span>
+                </a>
+              ) : (
+                <div />
+              )}
+
+              {showDetailButton && onSelect ? (
+                <button
+                  type="button"
+                  className="sp-btn sp-btn-outline"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onSelect(product);
+                  }}
+                >
+                  View Details
+                </button>
+              ) : product.link ? (
+                <a
+                  href={product.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sp-btn sp-btn-primary"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  View Link
+                </a>
+              ) : null}
+            </>
+          )}
         </div>
       </div>
     </div>
