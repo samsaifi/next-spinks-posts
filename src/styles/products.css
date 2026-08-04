@@ -1,0 +1,307 @@
+/* next-spinks-posts - Modern Product UI Styles */
+:root {
+  --sp-primary: #2563eb;
+  --sp-primary-hover: #1d4ed8;
+  --sp-primary-light: #eff6ff;
+  --sp-text: #1e293b;
+  --sp-text-muted: #64748b;
+  --sp-bg: #f8fafc;
+  --sp-card-bg: #ffffff;
+  --sp-border: #e2e8f0;
+  --sp-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --sp-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --sp-radius: 12px;
+  --sp-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sp-container {
+  width: 100%;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  box-sizing: border-box;
+}
+
+.sp-container *,
+.sp-container *::before,
+.sp-container *::after {
+  box-sizing: border-box;
+}
+
+/* Search Bar */
+.sp-search-wrapper {
+  margin-bottom: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sp-search-input {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--sp-radius);
+  border: 1px solid var(--sp-border);
+  background-color: var(--sp-card-bg);
+  font-size: 0.95rem;
+  color: var(--sp-text);
+  outline: none;
+  transition: var(--sp-transition);
+}
+
+.sp-search-input:focus {
+  border-color: var(--sp-primary);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Product Grid */
+.sp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.75rem;
+  width: 100%;
+}
+
+/* Product Card */
+.sp-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sp-card-bg);
+  border-radius: var(--sp-radius);
+  border: 1px solid var(--sp-border);
+  overflow: hidden;
+  box-shadow: var(--sp-shadow);
+  transition: var(--sp-transition);
+  position: relative;
+}
+
+.sp-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sp-shadow-hover);
+  border-color: #cbd5e1;
+}
+
+.sp-card-image-wrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background-color: #f1f5f9;
+  overflow: hidden;
+}
+
+.sp-card-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.sp-card:hover .sp-card-image {
+  transform: scale(1.05);
+}
+
+.sp-card-image-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sp-text-muted);
+  font-size: 0.9rem;
+  background-color: #e2e8f0;
+}
+
+.sp-card-body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.sp-card-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--sp-text);
+  margin: 0 0 0.5rem 0;
+  line-height: 1.35;
+}
+
+.sp-card-description {
+  font-size: 0.875rem;
+  color: var(--sp-text-muted);
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+  flex-grow: 1;
+}
+
+.sp-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+/* Action Buttons */
+.sp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border: none;
+  transition: var(--sp-transition);
+}
+
+.sp-btn-primary {
+  background-color: var(--sp-primary);
+  color: #ffffff;
+}
+
+.sp-btn-primary:hover {
+  background-color: var(--sp-primary-hover);
+}
+
+.sp-btn-outline {
+  background-color: transparent;
+  color: var(--sp-primary);
+  border: 1px solid var(--sp-primary);
+}
+
+.sp-btn-outline:hover {
+  background-color: var(--sp-primary-light);
+}
+
+.sp-btn-pdf {
+  background-color: #ef4444;
+  color: #ffffff;
+}
+
+.sp-btn-pdf:hover {
+  background-color: #dc2626;
+}
+
+/* Modal / Detail View */
+.sp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1.5rem;
+  animation: spFadeIn 0.2s ease-out;
+}
+
+.sp-modal-content {
+  background-color: var(--sp-card-bg);
+  border-radius: var(--sp-radius);
+  max-width: 650px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  position: relative;
+  padding: 1.75rem;
+  animation: spSlideUp 0.25s ease-out;
+}
+
+.sp-modal-close {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: #f1f5f9;
+  border: none;
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: bold;
+  color: var(--sp-text-muted);
+}
+
+.sp-modal-close:hover {
+  background: #e2e8f0;
+  color: var(--sp-text);
+}
+
+/* Pagination */
+.sp-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+
+.sp-pagination-btn {
+  min-width: 38px;
+  height: 38px;
+  padding: 0 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--sp-border);
+  background-color: var(--sp-card-bg);
+  color: var(--sp-text);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--sp-transition);
+}
+
+.sp-pagination-btn:hover:not(:disabled) {
+  border-color: var(--sp-primary);
+  color: var(--sp-primary);
+}
+
+.sp-pagination-btn.active {
+  background-color: var(--sp-primary);
+  border-color: var(--sp-primary);
+  color: #ffffff;
+}
+
+.sp-pagination-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Skeleton & Loading States */
+.sp-skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: spSkeleton 1.5s infinite;
+  border-radius: 6px;
+}
+
+.sp-empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--sp-text-muted);
+}
+
+@keyframes spFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes spSlideUp {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spSkeleton {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
