@@ -1,10 +1,12 @@
 import { ProductConfig, MappedProduct, FetchOptions, ItemMapper } from "../types/product";
-import { normalizeProduct } from "../utils/helpers";
+import { normalizeProduct, DEFAULT_SPINKS_CONFIG } from "../utils/helpers";
 
 /**
  * Flexible API fetcher function.
- * Supports legacy signature: getProducts(groupId: number, config: ProductConfig)
- * And generic signature: getProducts(endpointUrl: string, options?: FetchOptions)
+ * Supports:
+ * - getProducts(13) -> fetches https://www.spinksworld.com/cgroup/json/13
+ * - getProducts("13") -> fetches https://www.spinksworld.com/cgroup/json/13
+ * - getProducts("https://example.com/api", options)
  */
 export async function getProducts<T = any>(
   endpointOrGroupId: string | number,
@@ -13,19 +15,20 @@ export async function getProducts<T = any>(
   let url = "";
   let revalidateOption: number | false = 3600;
   let customMapItem: ItemMapper<T, MappedProduct> | undefined;
-  let configObj: ProductConfig | undefined;
+  let configObj: ProductConfig = DEFAULT_SPINKS_CONFIG;
   let headersObj: Record<string, string> | undefined;
   let cacheOption: RequestCache | undefined;
   let signalObj: AbortSignal | undefined;
 
-  if (typeof endpointOrGroupId === "number") {
-    // Legacy Spinks signature: getProducts(groupId, config)
-    configObj = optionsOrConfig as ProductConfig;
-    if (!configObj || !configObj.api) {
-      throw new Error("[next-spinks-posts] Invalid ProductConfig provided for numeric groupId.");
+  const isNumericString = typeof endpointOrGroupId === "string" && /^\d+$/.test(endpointOrGroupId);
+
+  if (typeof endpointOrGroupId === "number" || isNumericString) {
+    const groupIdNum = endpointOrGroupId;
+    if (optionsOrConfig && "api" in optionsOrConfig) {
+      configObj = optionsOrConfig as ProductConfig;
     }
     const cleanApi = configObj.api.endsWith("/") ? configObj.api.slice(0, -1) : configObj.api;
-    url = `${cleanApi}/${endpointOrGroupId}`;
+    url = `${cleanApi}/${groupIdNum}`;
   } else if (typeof endpointOrGroupId === "string") {
     url = endpointOrGroupId;
     if (optionsOrConfig) {
@@ -41,7 +44,7 @@ export async function getProducts<T = any>(
       }
     }
   } else {
-    throw new Error("[next-spinks-posts] Invalid endpoint or groupId argument provided to getProducts.");
+    throw new Error("[next-spinks-posts] Invalid endpoint or catalogGroupId argument provided to getProducts.");
   }
 
   const fetchInit: RequestInit & { next?: { revalidate?: number | false } } = {};
@@ -64,7 +67,7 @@ export async function getProducts<T = any>(
     const data = await res.json();
     const rawList: T[] = Array.isArray(data) ? data : data.products || data.data || [];
 
-    return rawList.map((item, idx) => normalizeProduct(item, customMapItem, configObj));
+    return rawList.map((item) => normalizeProduct(item, customMapItem, configObj));
   } catch (error) {
     console.error(`[next-spinks-posts] Fetch failed for endpoint "${url}":`, error);
     throw error;

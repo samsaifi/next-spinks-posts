@@ -5,7 +5,6 @@ import { ProductCardProps } from "../types/product";
 import {
   normalizeProduct,
   truncateText,
-  formatPrice,
   formatDate,
   cn,
 } from "../utils/helpers";
@@ -26,7 +25,6 @@ export default function ProductCard({
   equalHeight = true,
   showCategory = true,
   showTags = true,
-  showPrice = true,
   showDate = true,
   renderCustomActions,
 }: ProductCardProps) {
@@ -84,12 +82,6 @@ export default function ProductCard({
               <span className="sp-badge sp-badge-category">{product.category}</span>
             )}
             {customBadge}
-          </div>
-        )}
-
-        {showPrice && product.price !== undefined && (
-          <div className="sp-card-price-overlay">
-            {formatPrice(product.price)}
           </div>
         )}
       </div>

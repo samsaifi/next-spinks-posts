@@ -9,11 +9,12 @@ import {
   PaginationMode,
 } from "../types/product";
 import { getProducts } from "../services/api";
-import { normalizeProduct } from "../utils/helpers";
+import { normalizeProduct, DEFAULT_SPINKS_CONFIG } from "../utils/helpers";
 
 export interface UseProductsOptions<T = any> {
+  catalogGroupId?: number | string;
+  groupId?: number | string;
   endpoint?: string;
-  groupId?: number;
   config?: ProductConfig;
   initialData?: T[] | MappedProduct[];
   mapItem?: ItemMapper<T, MappedProduct>;
@@ -53,9 +54,10 @@ export interface UseProductsReturn {
 }
 
 export function useProducts<T = any>({
-  endpoint,
+  catalogGroupId,
   groupId,
-  config,
+  endpoint,
+  config = DEFAULT_SPINKS_CONFIG,
   initialData,
   mapItem,
   pageSize = 0,
@@ -64,13 +66,15 @@ export function useProducts<T = any>({
   paginationMode = "traditional",
   customSort,
 }: UseProductsOptions<T> = {}): UseProductsReturn {
+  const activeGroupId = catalogGroupId ?? groupId;
+
   const [products, setProducts] = useState<MappedProduct[]>(() => {
     if (!initialData) return [];
     return initialData.map((item) => normalizeProduct(item, mapItem, config));
   });
 
   const [loading, setLoading] = useState<boolean>(
-    !initialData && autoFetch && (Boolean(endpoint) || Boolean(groupId))
+    !initialData && autoFetch && (Boolean(endpoint) || Boolean(activeGroupId !== undefined))
   );
   const [error, setError] = useState<Error | null>(null);
   const [page, setPage] = useState<number>(1);
@@ -84,17 +88,17 @@ export function useProducts<T = any>({
   const [visibleCount, setVisibleCount] = useState<number>(pageSize > 0 ? pageSize : 12);
 
   const fetchProducts = useCallback(async () => {
-    if (!endpoint && groupId === undefined) return;
+    if (!endpoint && activeGroupId === undefined) return;
 
     setLoading(true);
     setError(null);
 
     try {
       let result: MappedProduct[] = [];
-      if (endpoint) {
+      if (activeGroupId !== undefined) {
+        result = await getProducts<T>(activeGroupId, config);
+      } else if (endpoint) {
         result = await getProducts<T>(endpoint, { mapItem });
-      } else if (groupId !== undefined && config) {
-        result = await getProducts<T>(groupId, config);
       }
       setProducts(result.map((item) => normalizeProduct(item, mapItem, config)));
     } catch (err) {
@@ -102,7 +106,7 @@ export function useProducts<T = any>({
     } finally {
       setLoading(false);
     }
-  }, [endpoint, groupId, config, mapItem]);
+  }, [endpoint, activeGroupId, config, mapItem]);
 
   useEffect(() => {
     if (autoFetch && (!initialData || initialData.length === 0)) {
@@ -184,16 +188,6 @@ export function useProducts<T = any>({
             const dateA = new Date(a.date || a.created_at || 0).getTime();
             const dateB = new Date(b.date || b.created_at || 0).getTime();
             return dateA - dateB;
-          }
-          case "price-asc": {
-            const priceA = typeof a.price === "number" ? a.price : parseFloat(String(a.price || 0));
-            const priceB = typeof b.price === "number" ? b.price : parseFloat(String(b.price || 0));
-            return priceA - priceB;
-          }
-          case "price-desc": {
-            const priceA = typeof a.price === "number" ? a.price : parseFloat(String(a.price || 0));
-            const priceB = typeof b.price === "number" ? b.price : parseFloat(String(b.price || 0));
-            return priceB - priceA;
           }
           default:
             return 0;

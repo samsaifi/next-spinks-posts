@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { ProductGridProps, MappedProduct, ProductLayout } from "../types/product";
+import { ProductGridProps, MappedProduct } from "../types/product";
 import ProductCard from "./ProductCard";
 import ProductDetail from "./ProductDetail";
 import Pagination from "./Pagination";
@@ -11,14 +11,15 @@ import ProductTimeline from "./ProductTimeline";
 import ProductMasonry from "./ProductMasonry";
 import FilterBar from "./FilterBar";
 import { useProducts } from "../hooks/useProducts";
-import { cn, getColumnsClassName } from "../utils/helpers";
+import { cn, getColumnsClassName, DEFAULT_SPINKS_CONFIG } from "../utils/helpers";
 
 export default function ProductGrid<T = any>({
+  catalogGroupId,
+  groupId,
   endpoint,
   products: initialProducts,
   mapItem,
-  config,
-  groupId,
+  config = DEFAULT_SPINKS_CONFIG,
   pageSize = 12,
   showSearch = false,
   searchPlaceholder = "Search products...",
@@ -40,7 +41,6 @@ export default function ProductGrid<T = any>({
   equalHeight = true,
   showCategory = true,
   showTags = true,
-  showPrice = true,
   showDate = true,
   sliderConfig,
   paginationMode = "traditional",
@@ -54,6 +54,8 @@ export default function ProductGrid<T = any>({
   renderSlider,
 }: ProductGridProps<T>) {
   const [selectedProduct, setSelectedProduct] = useState<MappedProduct | null>(null);
+
+  const activeGroupId = catalogGroupId ?? groupId;
 
   const {
     filteredProducts,
@@ -78,8 +80,8 @@ export default function ProductGrid<T = any>({
     loadMore,
     hasMore,
   } = useProducts<T>({
+    catalogGroupId: activeGroupId,
     endpoint,
-    groupId,
     config,
     initialData: initialProducts,
     mapItem,
@@ -206,7 +208,6 @@ export default function ProductGrid<T = any>({
                   equalHeight={equalHeight}
                   showCategory={showCategory}
                   showTags={showTags}
-                  showPrice={showPrice}
                   showDate={showDate}
                   onSelect={(p) => setSelectedProduct(p)}
                 />
@@ -260,7 +261,7 @@ export default function ProductGrid<T = any>({
         </div>
       ) : error ? (
         <div className="sp-empty-state sp-error-state">
-          <p>Failed to load products. Please check endpoint configuration.</p>
+          <p>Failed to load products. Please check group ID configuration.</p>
           <small>{error.message}</small>
         </div>
       ) : paginatedProducts.length === 0 ? (

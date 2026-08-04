@@ -110,8 +110,6 @@ export default function FilterBar({
     { label: "Title (Z-A)", value: "title-desc" },
     { label: "Date (Newest First)", value: "date-newest" },
     { label: "Date (Oldest First)", value: "date-oldest" },
-    { label: "Price (Low to High)", value: "price-asc" },
-    { label: "Price (High to Low)", value: "price-desc" },
   ];
 
   const hasControls =

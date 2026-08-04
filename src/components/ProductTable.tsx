@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { MappedProduct, ProductConfig } from "../types/product";
-import { cn, formatPrice, formatDate, truncateText } from "../utils/helpers";
+import { cn, formatDate, truncateText } from "../utils/helpers";
 
 export interface ProductTableProps {
   products: MappedProduct[];
@@ -11,7 +11,7 @@ export interface ProductTableProps {
   className?: string;
 }
 
-type SortField = "title" | "category" | "price" | "date";
+type SortField = "title" | "category" | "date";
 
 export default function ProductTable({
   products,
@@ -40,12 +40,6 @@ export default function ProductTable({
       case "category":
         comparison = (a.category || "").localeCompare(b.category || "");
         break;
-      case "price": {
-        const valA = typeof a.price === "number" ? a.price : parseFloat(String(a.price || 0));
-        const valB = typeof b.price === "number" ? b.price : parseFloat(String(b.price || 0));
-        comparison = valA - valB;
-        break;
-      }
       case "date": {
         const dateA = new Date(a.date || a.created_at || 0).getTime();
         const dateB = new Date(b.date || b.created_at || 0).getTime();
@@ -96,14 +90,6 @@ export default function ProductTable({
             <th
               scope="col"
               className="sp-table-th-sortable"
-              onClick={() => handleHeaderClick("price")}
-              aria-sort={sortField === "price" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
-            >
-              Price {renderSortIndicator("price")}
-            </th>
-            <th
-              scope="col"
-              className="sp-table-th-sortable"
               onClick={() => handleHeaderClick("date")}
               aria-sort={sortField === "date" ? (sortDirection === "asc" ? "ascending" : "descending") : "none"}
             >
@@ -141,13 +127,6 @@ export default function ProductTable({
               <td>
                 {product.category ? (
                   <span className="sp-badge">{product.category}</span>
-                ) : (
-                  <span className="sp-table-muted">-</span>
-                )}
-              </td>
-              <td>
-                {product.price !== undefined ? (
-                  <strong className="sp-table-price">{formatPrice(product.price)}</strong>
                 ) : (
                   <span className="sp-table-muted">-</span>
                 )}

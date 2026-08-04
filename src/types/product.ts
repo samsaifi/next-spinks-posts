@@ -19,7 +19,7 @@ export interface Product {
 }
 
 /**
- * Legacy configuration interface for Spinks World API.
+ * Configuration interface for Spinks World API.
  */
 export interface ProductConfig {
   api: string;
@@ -39,7 +39,6 @@ export interface MappedProduct {
   link?: string | null;
   category?: string;
   tags?: string[];
-  price?: number | string;
   status?: number | string;
   created_at?: string;
   updated_at?: string;
@@ -133,9 +132,7 @@ export type SortOption =
   | "title-asc"
   | "title-desc"
   | "date-newest"
-  | "date-oldest"
-  | "price-asc"
-  | "price-desc";
+  | "date-oldest";
 
 /**
  * Carousel / Slider Configuration options.
@@ -176,7 +173,7 @@ export interface ProductCardProps {
   showPdfButton?: boolean;
   customBadge?: React.ReactNode;
   
-  // New customization props
+  // Customization props
   layout?: ProductLayout;
   size?: CardSize;
   variant?: CardVariant;
@@ -185,7 +182,6 @@ export interface ProductCardProps {
   equalHeight?: boolean;
   showCategory?: boolean;
   showTags?: boolean;
-  showPrice?: boolean;
   showDate?: boolean;
   renderCustomActions?: (product: MappedProduct) => React.ReactNode;
 }
@@ -236,7 +232,13 @@ export interface FilterBarProps {
  * Props for ProductGrid component.
  */
 export interface ProductGridProps<T = any> {
-  /** Endpoint URL to fetch items from, or full JSON dataset */
+  /** Catalog Category Group ID (e.g. 13). Endpoint will be constructed automatically. */
+  catalogGroupId?: number | string;
+
+  /** Alias for catalogGroupId (optional) */
+  groupId?: number | string;
+
+  /** Custom endpoint URL override (optional, defaults to constructed URL from catalogGroupId) */
   endpoint?: string;
 
   /** Pre-fetched or initial products array */
@@ -245,11 +247,8 @@ export interface ProductGridProps<T = any> {
   /** Mapping function to transform raw API items into MappedProduct format */
   mapItem?: ItemMapper<T, MappedProduct>;
 
-  /** Legacy Spinks World configuration object (optional) */
+  /** Custom configuration object (optional, defaults to DEFAULT_SPINKS_CONFIG) */
   config?: ProductConfig;
-
-  /** Legacy Spinks World Group ID (optional) */
-  groupId?: number;
 
   /** Items per page for client-side pagination. Set to 0 or undefined to disable pagination. */
   pageSize?: number;
@@ -313,9 +312,6 @@ export interface ProductGridProps<T = any> {
 
   /** Display tags on cards */
   showTags?: boolean;
-
-  /** Display price tag on cards */
-  showPrice?: boolean;
 
   /** Display date badge on cards */
   showDate?: boolean;

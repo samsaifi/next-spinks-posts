@@ -402,19 +402,6 @@
   color: #ffffff;
 }
 
-.sp-card-price-overlay {
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  background-color: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(4px);
-  color: #ffffff;
-  padding: 0.3rem 0.75rem;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 0.875rem;
-}
-
 .sp-card-body {
   display: flex;
   flex-direction: column;

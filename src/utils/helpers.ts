@@ -55,7 +55,6 @@ export const spinksWorldMapper = (
       : typeof item.tags === "string"
       ? item.tags.split(",").map((t: string) => t.trim())
       : undefined,
-    price: item.price,
     seo: {
       title: item.meta_title ?? item.title,
       description: item.meta_des ?? item.description,
@@ -89,11 +88,11 @@ export function normalizeProduct<T = any>(
     }
   }
 
-  // If item is already mapped with image, pdf, price or category property and has title
+  // If item is already mapped with image, pdf, or category property and has title
   if (
     typeof item === "object" &&
     item !== null &&
-    ("image" in item || "pdf" in item || "category" in item || "price" in item) &&
+    ("image" in item || "pdf" in item || "category" in item) &&
     "title" in item
   ) {
     return item as MappedProduct;
@@ -121,21 +120,6 @@ export function truncateText(text?: string, maxLength: number = 150): string {
   const clean = text.replace(/<[^>]*>?/gm, "");
   if (clean.length <= maxLength) return clean;
   return clean.substring(0, maxLength).trim() + "...";
-}
-
-/**
- * Formats price number or string cleanly.
- */
-export function formatPrice(price?: number | string): string {
-  if (price === undefined || price === null || price === "") return "";
-  if (typeof price === "number") {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      maximumFractionDigits: 2,
-    }).format(price);
-  }
-  return String(price);
 }
 
 /**

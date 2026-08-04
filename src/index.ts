@@ -23,7 +23,6 @@ export {
   normalizeProduct,
   paginateItems,
   truncateText,
-  formatPrice,
   formatDate,
   getColumnsClassName,
   cn,
